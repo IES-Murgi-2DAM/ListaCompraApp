@@ -11,8 +11,13 @@ object DatosIniciales {
         Producto(5, "Pasta", 1, false),
         Producto(6, "Tomate frito", 3, false),
         Producto(7, "Aceite de oliva", 1, false),
-        Producto(8, "Azúcar", 1, false),
+        Producto(8, "Azúcar", 1, true),
         Producto(9, "Sal", 1, false),
-        Producto(10, "Café", 1, false)
+        Producto(10, "Café", 1, false),
+        Producto(11, "Té", 1, false),
+        Producto(12, "Galletas", 2, false),
+        Producto(13, "Mantequilla", 1, false),
+        Producto(14, "Queso", 1, true),
+        Producto(15, "Jamón", 1, false),
     )
 }
