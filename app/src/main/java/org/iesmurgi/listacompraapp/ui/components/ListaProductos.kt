@@ -12,10 +12,10 @@ import org.iesmurgi.listacompraapp.data.model.Producto
 import org.iesmurgi.listacompraapp.ui.preview.PreviewApp
 
 @Composable
-fun ListaProductos(productos: List<Producto>, modifier: Modifier = Modifier) {
+fun ListaProductos(productos: List<Producto>, onCantidadChange: (Int, AccionCantidad) -> Unit, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
-        items(items = DatosIniciales.listaProductos, key = { it.id }) { producto ->
-            ProductoItem(producto, onCompradoChange = { }, onCantidadChange = {})
+        items(items = productos, key = { it.id }) { producto ->
+            ProductoItem(producto, onCantidadChange = onCantidadChange)
             HorizontalDivider()
         }
     }
@@ -31,6 +31,7 @@ fun ListaProductosLightPreview() {
     PreviewApp {
         ListaProductos(
             productos = DatosIniciales.listaProductos,
+            onCantidadChange = { _, _ -> },
             modifier = Modifier
         )
     }
@@ -46,6 +47,7 @@ fun ListaProductosDarkPreview() {
     PreviewApp {
         ListaProductos(
             productos = DatosIniciales.listaProductos,
+            onCantidadChange = { _, _ -> },
             modifier = Modifier
         )
     }

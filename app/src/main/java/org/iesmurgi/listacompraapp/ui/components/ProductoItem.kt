@@ -32,14 +32,12 @@ enum class AccionCantidad {
 @Composable
 fun ProductoItem(
     producto: Producto,
-    onCompradoChange: () -> Unit,
-    onCantidadChange: (AccionCantidad) -> Unit,
+    onCantidadChange: (Int, AccionCantidad) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = producto.comprado, role = Role.Checkbox, onValueChange = { onCompradoChange.invoke() })
             .padding(horizontal = Dimens.espacioMediano, vertical = Dimens.espacioPequeno)
             .background(color = MaterialTheme.colorScheme.surfaceContainer),
         verticalAlignment = Alignment.CenterVertically,
@@ -68,7 +66,7 @@ fun ProductoItem(
         IconButton(
             enabled = !producto.comprado,
             colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
-            onClick = { onCantidadChange(AccionCantidad.AUMENTAR) }) {
+            onClick = { onCantidadChange(producto.id, AccionCantidad.AUMENTAR) }) {
             Icon(
                 imageVector = add_circle,
                 contentDescription = "Botón de añadir"
@@ -77,7 +75,7 @@ fun ProductoItem(
         IconButton(
             enabled = !producto.comprado,
             colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
-            onClick = { onCantidadChange(AccionCantidad.DISMINUIR) }) {
+            onClick = { onCantidadChange(producto.id, AccionCantidad.DISMINUIR) }) {
             Icon(
                 imageVector = remove_circle,
                 contentDescription = "Botón de eliminar"
@@ -94,7 +92,7 @@ fun ProductoItem(
 @Composable
 fun ProductoItemLightPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, false), onCompradoChange = {}, onCantidadChange = {})
+        ProductoItem(Producto(1, "Nombre", 1, false), onCantidadChange = { _, _ -> })
     }
 }
 
@@ -107,7 +105,7 @@ fun ProductoItemLightPreview() {
 @Composable
 fun ProductoItemDarkPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, false), onCompradoChange = {}, onCantidadChange = {})
+        ProductoItem(Producto(1, "Nombre", 1, false), onCantidadChange = { _, _ -> })
     }
 }
 
@@ -119,7 +117,7 @@ fun ProductoItemDarkPreview() {
 @Composable
 fun ProductoItemPurchasedLightPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, true), onCompradoChange = {}, onCantidadChange = {})
+        ProductoItem(Producto(1, "Nombre", 1, true), onCantidadChange = { _, _ -> })
     }
 }
 
@@ -131,6 +129,6 @@ fun ProductoItemPurchasedLightPreview() {
 @Composable
 fun ProductoItemPurchasedDarkPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, true), onCompradoChange = {}, onCantidadChange = {})
+        ProductoItem(Producto(1, "Nombre", 1, true), onCantidadChange = { _, _ -> })
     }
 }
