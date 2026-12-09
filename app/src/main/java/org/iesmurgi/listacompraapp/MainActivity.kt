@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import org.iesmurgi.listacompraapp.ui.screens.ListaCompraScreen
 import org.iesmurgi.listacompraapp.ui.theme.ListaCompraAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,28 +21,22 @@ class MainActivity : ComponentActivity() {
         setContent {
             ListaCompraAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    ListaCompraScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
     }
 }
 
+@Preview (
+    showBackground = true,
+    showSystemUi = true,
+    name = "MainActivity")
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
+fun MainActivityPreview() {
     ListaCompraAppTheme {
-        Greeting("Android")
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            ListaCompraScreen(modifier = Modifier.padding(innerPadding))
+        }
     }
 }
