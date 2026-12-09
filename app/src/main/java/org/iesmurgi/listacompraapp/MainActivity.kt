@@ -20,23 +20,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ListaCompraAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ListaCompraScreen(modifier = Modifier.padding(innerPadding))
-                }
+                ListaCompraScreen()
             }
         }
     }
 }
 
-@Preview (
+@Preview(
     showBackground = true,
     showSystemUi = true,
-    name = "MainActivity")
+    name = "MainActivity"
+)
 @Composable
 fun MainActivityPreview() {
     ListaCompraAppTheme {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            ListaCompraScreen(modifier = Modifier.padding(innerPadding))
-        }
+        ListaCompraScreen()
     }
 }
