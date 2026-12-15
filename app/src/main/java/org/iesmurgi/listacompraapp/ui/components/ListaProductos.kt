@@ -1,6 +1,5 @@
 package org.iesmurgi.listacompraapp.ui.components
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
@@ -12,10 +11,14 @@ import org.iesmurgi.listacompraapp.data.model.Producto
 import org.iesmurgi.listacompraapp.ui.preview.PreviewApp
 
 @Composable
-fun ListaProductos(productos: List<Producto>, modifier: Modifier = Modifier) {
+fun ListaProductos(productos: List<Producto>, onEliminar: (Int) -> Unit, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
-        items(items = DatosIniciales.listaProductos, key = { it.id }) { producto ->
-            ProductoItem(producto, onCompradoChange = { }, onCantidadChange = {})
+        items(items = productos, key = { it.id }) { producto ->
+            ProductoItem(
+                producto,
+                onCompradoChange = { },
+                onCantidadChange = {},
+                onEliminar = { onEliminar(producto.id) })
             HorizontalDivider()
         }
     }
@@ -31,6 +34,7 @@ fun ListaProductosLightPreview() {
     PreviewApp {
         ListaProductos(
             productos = DatosIniciales.listaProductos,
+            onEliminar = {},
             modifier = Modifier
         )
     }
@@ -46,6 +50,7 @@ fun ListaProductosDarkPreview() {
     PreviewApp {
         ListaProductos(
             productos = DatosIniciales.listaProductos,
+            onEliminar = {},
             modifier = Modifier
         )
     }
