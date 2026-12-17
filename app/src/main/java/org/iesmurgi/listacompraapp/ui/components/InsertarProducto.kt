@@ -5,7 +5,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import org.iesmurgi.listacompraapp.data.model.Producto
+import androidx.compose.ui.tooling.preview.Preview
+import org.iesmurgi.listacompraapp.ui.preview.AlertDialogPreview
+import org.iesmurgi.listacompraapp.ui.preview.PreviewApp
 
 @Composable
 fun InsertarProducto(
@@ -41,3 +43,28 @@ fun InsertarProducto(
         }
     )
 }
+
+@Preview(
+    showBackground = true,
+    name = "InsertarProductoLight",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_NO
+)
+@Composable
+fun InsertarProductoLightPreview() {
+    PreviewApp {
+        AlertDialogPreview()
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "InsertarProductoDark",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+fun InsertarProductoDarkPreview() {
+    PreviewApp {
+        AlertDialogPreview()
+    }
+}
+

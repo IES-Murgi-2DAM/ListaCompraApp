@@ -11,13 +11,17 @@ import org.iesmurgi.listacompraapp.data.model.Producto
 import org.iesmurgi.listacompraapp.ui.preview.PreviewApp
 
 @Composable
-fun ListaProductos(productos: List<Producto>, onCantidadChange: (Int, AccionCantidad) -> Unit, onEliminar: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun ListaProductos(
+    productos: List<Producto>,
+    onCantidadChange: (Int, AccionCantidad) -> Unit,
+    onEliminar: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(modifier = modifier) {
         items(items = productos, key = { it.id }) { producto ->
             ProductoItem(
                 producto,
-                onCompradoChange = { },
-                onCantidadChange = {},
+                onCantidadChange = { accion -> onCantidadChange(producto.id, accion) },
                 onEliminar = { onEliminar(producto.id) })
             HorizontalDivider()
         }

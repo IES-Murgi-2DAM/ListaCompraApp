@@ -1,26 +1,13 @@
 package org.iesmurgi.listacompraapp.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import org.iesmurgi.listacompraapp.data.model.Producto
@@ -38,22 +25,18 @@ enum class AccionCantidad {
 @Composable
 fun ProductoItem(
     producto: Producto,
-    onCompradoChange: () -> Unit,
     onCantidadChange: (AccionCantidad) -> Unit,
     onEliminar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
 
-    val cancelarEstado = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                onEliminar()
-                true
-            } else {
-                false
-            }
+    val cancelarEstado = rememberSwipeToDismissBoxState()
+
+    LaunchedEffect(cancelarEstado.settledValue) {
+        if (cancelarEstado.settledValue == SwipeToDismissBoxValue.EndToStart) {
+            onEliminar()
         }
-    )
+    }
 
     SwipeToDismissBox(
         state = cancelarEstado,
@@ -61,7 +44,10 @@ fun ProductoItem(
         enableDismissFromStartToEnd = false,
         backgroundContent = {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color = MaterialTheme.colorScheme.errorContainer)
+                    .padding(Dimens.espacioMediano),
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Icon(
@@ -71,56 +57,61 @@ fun ProductoItem(
             }
         }
     ) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = producto.comprado,
-                    role = Role.Checkbox,
-                    onValueChange = { onCompradoChange.invoke() })
-                .padding(horizontal = Dimens.espacioMediano, vertical = Dimens.espacioPequeno)
-                .background(color = MaterialTheme.colorScheme.surfaceContainer),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
-        ) {
-            Text(
-                text = producto.nombre,
-                textDecoration = if (producto.comprado) {
-                    TextDecoration.LineThrough
-                } else {
-                    TextDecoration.None
-                },
-                fontSize = MaterialTheme.typography.headlineMedium.fontSize,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = producto.cantidad.toString(),
-                fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                color = if (producto.comprado) {
-                    MaterialTheme.colorScheme.outline
-                } else {
-                    MaterialTheme.colorScheme.secondary
-                }
-            )
-            IconButton(
-                enabled = !producto.comprado,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
-                onClick = { onCantidadChange(AccionCantidad.AUMENTAR) }) {
-                Icon(
-                    imageVector = add_circle,
-                    contentDescription = "Botón de añadir"
-                )
+        ProductoItemContent(producto, onCantidadChange)
+    }
+}
+
+@Composable
+private fun ProductoItemContent(
+    producto: Producto,
+    onCantidadChange: (AccionCantidad) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = Dimens.espacioMediano, vertical = Dimens.espacioPequeno),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start,
+    ) {
+        Text(
+            text = producto.nombre,
+            textDecoration = if (producto.comprado) {
+                TextDecoration.LineThrough
+            } else {
+                TextDecoration.None
+            },
+            fontSize = MaterialTheme.typography.headlineMedium.fontSize,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = producto.cantidad.toString(),
+            fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+            color = if (producto.comprado) {
+                MaterialTheme.colorScheme.outline
+            } else {
+                MaterialTheme.colorScheme.secondary
             }
-            IconButton(
-                enabled = !producto.comprado,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
-                onClick = { onCantidadChange(AccionCantidad.DISMINUIR) }) {
-                Icon(
-                    imageVector = remove_circle,
-                    contentDescription = "Botón de disminuir"
-                )
-            }
+        )
+        IconButton(
+            enabled = !producto.comprado,
+            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
+            onClick = { onCantidadChange(AccionCantidad.AUMENTAR) }) {
+            Icon(
+                imageVector = add_circle,
+                contentDescription = "Botón de añadir"
+            )
+        }
+        IconButton(
+            enabled = !producto.comprado,
+            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
+            onClick = { onCantidadChange(AccionCantidad.DISMINUIR) }) {
+            Icon(
+                imageVector = remove_circle,
+                contentDescription = "Botón de disminuir"
+            )
         }
     }
 }
@@ -133,11 +124,10 @@ fun ProductoItem(
 @Composable
 fun ProductoItemLightPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, false), onCompradoChange = {}, onCantidadChange = {}, onEliminar = {})
+        ProductoItem(Producto(1, "Nombre", 1, false), onCantidadChange = {}, onEliminar = {})
     }
 }
 
-// Versión tema oscuro
 @Preview(
     showBackground = true,
     name = "ProductoItemDark",
@@ -146,7 +136,7 @@ fun ProductoItemLightPreview() {
 @Composable
 fun ProductoItemDarkPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, false), onCompradoChange = {}, onCantidadChange = {}, onEliminar = {})
+        ProductoItem(Producto(1, "Nombre", 1, false), onCantidadChange = {}, onEliminar = {})
     }
 }
 
@@ -158,7 +148,7 @@ fun ProductoItemDarkPreview() {
 @Composable
 fun ProductoItemPurchasedLightPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, true), onCompradoChange = {}, onCantidadChange = {}, onEliminar = {})
+        ProductoItem(Producto(1, "Nombre", 1, true), onCantidadChange = {}, onEliminar = {})
     }
 }
 
@@ -170,6 +160,68 @@ fun ProductoItemPurchasedLightPreview() {
 @Composable
 fun ProductoItemPurchasedDarkPreview() {
     PreviewApp {
-        ProductoItem(Producto(1, "Nombre", 1, true), onCompradoChange = {}, onCantidadChange = {}, onEliminar = {})
+        ProductoItem(Producto(1, "Nombre", 1, true), onCantidadChange = {}, onEliminar = {})
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "ProductoItemSwippedLight",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_NO
+)
+@Composable
+fun ProductoItemSwippedLightPreview() {
+    PreviewApp {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(MaterialTheme.colorScheme.errorContainer),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Icon(
+                    imageVector = delete,
+                    contentDescription = "Botón de eliminar",
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(end = Dimens.espacioMediano)
+                )
+            }
+            ProductoItemContent(
+                producto = Producto(1, "Nombre", 1, false),
+                onCantidadChange = {},
+                modifier = Modifier.graphicsLayer { translationX = -size.width * 0.35f }
+            )
+        }
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "ProductoItemSwippedDark",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+fun ProductoItemSwippedDarkPreview() {
+    PreviewApp {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(MaterialTheme.colorScheme.errorContainer),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Icon(
+                    imageVector = delete,
+                    contentDescription = "Botón de eliminar",
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(end = Dimens.espacioMediano)
+                )
+            }
+            ProductoItemContent(
+                producto = Producto(1, "Nombre", 1, false),
+                onCantidadChange = {},
+                modifier = Modifier.graphicsLayer { translationX = -size.width * 0.35f }
+            )
+        }
     }
 }
