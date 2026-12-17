@@ -17,11 +17,13 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.iesmurgi.listacompraapp.data.datasource.DatosIniciales
@@ -33,10 +35,41 @@ import org.iesmurgi.listacompraapp.ui.components.ProductoItem
 import org.iesmurgi.listacompraapp.ui.preview.PreviewApp
 import org.iesmurgi.listacompraapp.ui.theme.icons.add
 
+private val listaProductosSaver = Saver<SnapshotStateList<Producto>, Any>(
+    save = { productos ->
+        arrayListOf<Any>().apply {
+            productos.forEach { producto ->
+                add(producto.id)
+                add(producto.nombre)
+                add(producto.cantidad)
+                add(producto.comprado)
+            }
+        }
+    },
+    restore = { datos ->
+        val valores = datos as List<*>
+        mutableStateListOf<Producto>().apply {
+            for (indice in valores.indices step 4) {
+                add(
+                    Producto(
+                        id = valores[indice] as Int,
+                        nombre = valores[indice + 1] as String,
+                        cantidad = valores[indice + 2] as Int,
+                        comprado = valores[indice + 3] as Boolean
+                    )
+                )
+            }
+        }
+    }
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListaCompraScreen() {
-    val productos = remember { mutableStateListOf<Producto>().apply { addAll(DatosIniciales.listaProductos) } }
+    val productos = rememberSaveable(saver = listaProductosSaver) {
+        mutableStateListOf<Producto>().apply { addAll(DatosIniciales.listaProductos) }
+    }
+    var siguienteId by rememberSaveable { mutableIntStateOf((productos.maxOfOrNull { it.id } ?: 0) + 1) }
     var insertarProducto by rememberSaveable { mutableStateOf(false) }
     var nombreProducto by rememberSaveable { mutableStateOf("") }
 
@@ -87,12 +120,13 @@ fun ListaCompraScreen() {
             onInsertarProducto = {
                 if (nombreProducto.isNotBlank()) {
                     val nuevoProducto = Producto(
-                        id = (productos.lastOrNull()?.id ?: 0) + 1,
+                        id = siguienteId,
                         nombre = nombreProducto,
                         cantidad = 1,
                         comprado = false
                     )
                     productos.add(nuevoProducto)
+                    siguienteId++
                     insertarProducto = false
                 }
             },
